@@ -70,10 +70,15 @@
 비밀 값(`playlist_admin.admin_token`·`playlists.share_code`·`teams.invite_code`)과 `auth` 스키마는 못 읽는다.
 쓰기 권한은 없다.
 
-- **열기.** 운영자가 DataGrip `postgres@plypick` 이나 SQL Editor 에서 돌린다. 비밀번호는 `openssl rand -base64 24` 로
-  만든다. 저장소·대화·이슈에 남기지 않고, 접속 주소와 다른 길로 건넨다
+- **열기.** 운영자가 자기 터미널의 psql 로 Session pooler 에 `postgres` 로 붙어 돌린다. `\password` 는 비밀번호를
+  내 컴퓨터에서 SCRAM 해시로 바꿔 보내서, SQL Editor 에 `PASSWORD '…'` 를 쓸 때와 달리 평문이 쿼리 기록이나 서버 로그에
+  남지 않는다. 비밀번호는 `openssl rand -base64 24` 로 만든다. 저장소·대화·이슈에 남기지 않고, 접속 주소와 다른 길로 건넨다
+  ```sh
+  psql "postgresql://postgres.vwygluhbrxtfcegkmgid@<Session pooler host>:5432/postgres?sslmode=require"
+  ```
   ```sql
-  ALTER ROLE plypick_readonly WITH LOGIN PASSWORD '<만든 값>';
+  \password plypick_readonly
+  ALTER ROLE plypick_readonly LOGIN;
   ```
 - **접속 정보.** Session pooler(IPv4)로 붙는다. host 는 대시보드 Connect 의 Session pooler 주소
   (`aws-…-ap-northeast-2.pooler.supabase.com`), port `5432`, database `postgres`, user
@@ -84,9 +89,11 @@
   ALTER ROLE plypick_readonly NOLOGIN;
   SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'plypick_readonly';
   ```
-- **새 테이블·열.** 읽게 하려면 그 마이그레이션에 `GRANT SELECT … TO plypick_readonly;` 를 적는다. 빠뜨리면 그 사람이
-  permission denied 를 보는 쪽으로 닫혀 있다. 비밀 값이 든 열은 v29 의 deny-list 처럼 열 단위로 준다. `playlists`·`teams`
-  에 열을 더하면 그 열의 권한을 따로 준다
+- **새 테이블·뷰.** 읽게 하려면 그 마이그레이션에 `GRANT SELECT … TO plypick_readonly;` 를 적는다. 빠뜨리면 그 사람이
+  permission denied 를 보는 쪽으로 닫혀 있다. 비밀 값이 든 표는 v29 의 deny-list 처럼 비밀 열을 뺀 열마다 준다
+- **있는 표에 열을 더할 때.** 테이블 단위로 준 표(v29 의 `GRANT SELECT ON songs, votes, …` 목록)는 새 열도 바로 읽힌다.
+  비밀 값이 든 열이면 같은 마이그레이션에서 그 표의 테이블 권한을 회수하고 열 단위로 바꾼다. `playlists`·`teams` 는 열
+  단위라 새 열은 따로 줄 때까지 안 읽힌다
 
 ## 테스트
 

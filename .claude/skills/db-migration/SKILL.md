@@ -17,6 +17,9 @@ description: Supabase 스키마·RLS·권한·SQL 함수를 바꿀 때 쓴다. �
    - 다시 실행해도 같은 결과: `IF NOT EXISTS`, `CREATE OR REPLACE`, `DROP … IF EXISTS`
    - 새 테이블: `REVOKE ALL … FROM anon, authenticated;` + `GRANT SELECT, INSERT, UPDATE, DELETE … TO service_role;`.
      시퀀스는 `GRANT USAGE, SELECT ON SEQUENCE …`. RLS 를 켠다
+   - 새 테이블·뷰는 읽기 전용 역할에도 `GRANT SELECT … TO plypick_readonly;` 를 준다(v29). 비밀 값이 든 열은 빼고 열
+     단위로 준다. 테이블 단위로 읽히는 표에 비밀 값 열을 더하면 그 열이 바로 읽히므로 같은 파일에서 열 단위로 바꾼다
+     (`supabase/README.md` "읽기 전용 접속")
    - service_role 전용 함수: `REVOKE ALL ON FUNCTION … FROM PUBLIC, anon, authenticated;` 뒤
      `GRANT EXECUTE … TO service_role;` (v11 이 본보기)
    - 공개 키 경로가 정말 필요하면 필요한 권한만 주고 이유를 주석과 `docs/adr/` 에 남긴다(`docs/adr/0013`)
