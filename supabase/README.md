@@ -5,7 +5,7 @@
 
 ## 적용 순서
 
-새 환경은 `v01` 부터 `v28` 까지 차례로 SQL Editor(또는 DataGrip)에서 실행한다. `v01`·`v03` 은 `CREATE TABLE`·
+새 환경은 `v01` 부터 `v29` 까지 차례로 SQL Editor(또는 DataGrip)에서 실행한다. `v01`·`v03` 은 `CREATE TABLE`·
 `CREATE POLICY` 를 조건 없이 써서 새 환경에서 한 번만 돌릴 수 있다. 다시 돌리면 "already exists" 로 멈춘다.
 나머지 파일은 `IF NOT EXISTS`·`CREATE OR REPLACE`·`DROP … IF EXISTS` 뒤 다시 만들기로 써 있어 다시 돌려도 안전하다.
 
@@ -39,6 +39,7 @@
 | `v26.sql` | 셋리 블록을 그 자리에 넣고 순서를 한 번에 저장하는 함수 (#5, #6) | 코드 배포 **전** |
 | `v27.sql` | 셋리 확정을 v26 잠금 안에서 하는 함수. 빈 셋리만 상위 곡으로 채운다 (#44) | 코드 배포 **전** |
 | `v28.sql` | 로그인 세션의 songs INSERT 회수. 곡 등록은 마감·보관을 검사한 addSong 이 service_role 로 (#88) | 코드 배포 **후** |
+| `v29.sql` | 운영 DB 읽기 전용 접속 역할 plypick_readonly + 투표·멤버 등록 함수의 PUBLIC 실행 권한 회수 | 무관 |
 
 2026-10-31 전에는 이 파일들이 저장소 루트에 `supabase-schema.sql`(= `v01`)과 `supabase-migration-vN.sql`(= `vNN`)
 이름으로 있었다. 옛 SQL 주석·ADR·커밋 메시지에 나오는 옛 이름은 이 규칙으로 읽는다. 적용된 파일의 바이트는
@@ -62,6 +63,30 @@
 - **배포와의 순서를 머리 주석에 적는다.** 새 코드가 새 컬럼을 쓰면 코드 배포 **전**, 옛 코드가 쓰던 권한을 걷으면 배포 **후**
 - 적용 뒤 `npm run audit:anon` 으로 공개 키 경로를 확인한다
 - 투표·투표권·투표 방식을 쓰는 SQL 함수를 바꾸면 `verify-vote-quota` 스킬로 동시성 검사를 돌린다
+
+## 읽기 전용 접속
+
+운영자 말고 한 사람이 운영 DB 를 읽을 때 쓴다. `v29` 의 `plypick_readonly` 역할은 public 의 테이블·뷰를 읽고,
+비밀 값(`playlist_admin.admin_token`·`playlists.share_code`·`teams.invite_code`)과 `auth` 스키마는 못 읽는다.
+쓰기 권한은 없다.
+
+- **열기.** 운영자가 DataGrip `postgres@plypick` 이나 SQL Editor 에서 돌린다. 비밀번호는 `openssl rand -base64 24` 로
+  만든다. 저장소·대화·이슈에 남기지 않고, 접속 주소와 다른 길로 건넨다
+  ```sql
+  ALTER ROLE plypick_readonly WITH LOGIN PASSWORD '<만든 값>';
+  ```
+- **접속 정보.** Session pooler(IPv4)로 붙는다. host 는 대시보드 Connect 의 Session pooler 주소
+  (`aws-…-ap-northeast-2.pooler.supabase.com`), port `5432`, database `postgres`, user
+  `plypick_readonly.vwygluhbrxtfcegkmgid`. 직접 연결 주소(`db.….supabase.co`)는 IPv6 전용이라 안 닿을 수 있다
+- **playlists·teams 는 열을 적어서 읽는다.** 두 표는 비밀 열을 뺀 열마다 권한을 줘서 `SELECT *` 가 permission denied 다
+- **닫기.**
+  ```sql
+  ALTER ROLE plypick_readonly NOLOGIN;
+  SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE usename = 'plypick_readonly';
+  ```
+- **새 테이블·열.** 읽게 하려면 그 마이그레이션에 `GRANT SELECT … TO plypick_readonly;` 를 적는다. 빠뜨리면 그 사람이
+  permission denied 를 보는 쪽으로 닫혀 있다. 비밀 값이 든 열은 v29 의 deny-list 처럼 열 단위로 준다. `playlists`·`teams`
+  에 열을 더하면 그 열의 권한을 따로 준다
 
 ## 테스트
 

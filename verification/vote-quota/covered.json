@@ -1,11 +1,11 @@
 {
   "cast_playlist_vote": {
     "file": "supabase/migrations/v24.sql",
-    "sha256": "c8ab774a2eeedb34baba3b78d150eade869bf4ef05b3dc8ae0c3901ce5fdb1e3"
+    "sha256": "781453ac3380044b0949cbbbc20a6c05c7b57cc497d136bde2c554e628379e7a"
   },
   "register_playlist_member": {
     "file": "supabase/migrations/v10.sql",
-    "sha256": "9146398a2e4a81187906aa9679dcd7ec5604c3e51164823724a4af67be1cdc55"
+    "sha256": "e4784549cedc52d9aca1ec615614529f2272fd38e1e23225cfc42cdcbd11a248"
   },
   "save_playlist_voting_settings": {
     "file": "supabase/migrations/v11.sql",
