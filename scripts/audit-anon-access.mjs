@@ -173,6 +173,9 @@ REVOKED_RPCS.push(
   ["reorder_setlist_items", { p_playlist_id: NONE, p_item_ids: [] }],
   // v27. 열리면 공유 링크만 아는 사람이 남의 셋리를 확정할 수 있다.
   ["confirm_setlist", { p_playlist_id: NONE, p_song_ids: [] }],
+  // v29. 둘 다 auth.uid() 를 믿어서, PUBLIC 에 열려 있으면 DB 에 바로 붙은 로그인이 세션 설정으로 남이 될 수 있다.
+  ["cast_playlist_vote", { p_song_id: NONE, p_vote_type: 1, p_nickname: "점검" }],
+  ["register_playlist_member", { p_playlist_id: NONE }],
 );
 for (const [fn, args] of REVOKED_RPCS) {
   const probe = await anon.rpc(fn, args);

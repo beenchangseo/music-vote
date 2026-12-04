@@ -40,6 +40,7 @@ BEGIN;
 -- 새 테이블이면 권한을 기본값에 기대지 않는다 (supabase/README.md):
 -- REVOKE ALL ON <table> FROM anon, authenticated;
 -- GRANT SELECT, INSERT, UPDATE, DELETE ON <table> TO service_role;
+-- GRANT SELECT ON <table> TO plypick_readonly;  -- 비밀 값 열이 있으면 그 열을 빼고 열 단위로
 
 COMMIT;
 
