@@ -80,6 +80,19 @@ export function gaCampaign(search: string): GaCampaign {
   };
 }
 
+export type GaLoginStatus = "logged_in" | "logged_out";
+
+// Supabase SSR keeps the session in `sb-<ref>-auth-token`, split into `.0`, `.1`, … when long. The proxy refreshes it
+// on every request and clears it when the session is gone, so the page reads the server's answer synchronously,
+// before gtm.js. `-auth-token-code-verifier` is the half-finished Kakao login, not a session.
+const SESSION_COOKIE = /^sb-.+-auth-token(?:\.\d+)?$/;
+
+/** Whether `document.cookie` holds a Supabase session. GA gets only this, never who is logged in. */
+export function gaLoginStatus(cookie: string): GaLoginStatus {
+  const names = cookie.split(";").map((pair) => pair.split("=", 1)[0].trim());
+  return names.some((name) => SESSION_COOKIE.test(name)) ? "logged_in" : "logged_out";
+}
+
 /** NEXT_PUBLIC_GTM_ID as a container ID, or null when it is unset or not `GTM-` and alphanumerics. */
 export function parseGtmContainerId(raw: string | undefined): string | null {
   const id = raw?.trim() ?? "";

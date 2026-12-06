@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import BrandMark from "@/components/home/BrandMark";
 import HeroCTA from "@/components/home/HeroCTA";
+import { CLICK_IDS } from "@/domain/click-ids";
 import HomeSkeleton from "@/components/home/HomeSkeleton";
 import LandingVoteDemo from "@/components/home/LandingVoteDemo";
 import LandingSetlistPoster from "@/components/home/LandingSetlistPoster";
@@ -210,7 +211,7 @@ function Landing({ left }: { left: boolean }) {
               단톡방에 흩어진 후보곡을 링크 하나에 모아 투표하고, 표 많이 받은 곡으로 공연 셋리스트까지 정해요
             </p>
             <div className="mt-8 lg:max-w-xs">
-              <HeroCTA variant="landing" />
+              <HeroCTA variant="landing" clickId={CLICK_IDS.loginHomeHero} />
               <p className="mt-3 text-center text-caption text-text-subtle">멤버도 카카오 로그인 한 번이면 참여해요</p>
             </div>
           </section>
@@ -344,7 +345,7 @@ function Landing({ left }: { left: boolean }) {
             </h2>
             <p className="mt-2 break-keep text-sm text-text-muted">카카오 로그인 한 번이면 첫 플레이리스트를 바로 만들어요</p>
             <div className="mt-5">
-              <HeroCTA variant="landing" />
+              <HeroCTA variant="landing" clickId={CLICK_IDS.loginHomeBottom} />
             </div>
           </Card>
           {/* Keyword anchor text for the pages search engines should reach next. */}

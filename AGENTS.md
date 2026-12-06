@@ -198,6 +198,9 @@ Variable(한국어) + Geist(영문) 폴백. 한글에는 대소문자가 없어�
   글자는 줄을 바꾸지 않는다. 부품에서 `whitespace-nowrap` 이 빠지면 `primitives.test.tsx` 가, 부르는 쪽 className 에
   `whitespace-normal`·`text-wrap`·`text-balance` 를 두거나 버튼을 바로 담은 줄에 `*:min-w-0`·`[&>button]:min-w-0`·`*:max-w-*`
   를(`**:`·`[&_*]:` 는 어느 깊이든) 주면 eslint 가 막는다. `max-w-full` 은 `Button` 이 이미 가진 값이라 막지 않는다. 나란한 버튼 줄을 손으로 만들지 않고 `ButtonGroup` 을 쓴다.
+- **버튼·링크 안 요소는 클릭을 받지 않는다**(`globals.css` 의 `:where(button, a) *`). GTM 이 손가락 밑 가장 안쪽 요소를
+  기록해서, 글자 span·아이콘이 잡히면 GA 의 click_id·click_url 이 빈다. 그래서 버튼·링크 안 요소에 `hover:`·`onClick`·`title`
+  을 두지 않는다. 버튼·링크 자신에 두거나 `group-hover:` 를 쓴다. 버튼 안에 버튼·링크를 두지 않는 것은 원래 HTML 규칙이다.
 - **손으로 그린 컨트롤.** `src/components/ui` 밖에서 높이·여백·모서리·글자 크기를 칠한 `<button>` 과 바탕·테두리에 크기까지 칠한 `<a>`·`<Link>` 는
   eslint(`ds/no-raw-control`)가, `<input>`·`<textarea>` 는 `ds/no-raw-input` 이, 포커스 ring 없이 outline 을 지운 클래스는
   `ds/focus-ring` 이 막는다. 셋 다 봐주는 baseline 이 없는 그냥 에러다. 링크는 버튼 모양이면 `buttonClassName()`, 둥근 아이콘이면 `RoundLink`,
@@ -218,10 +221,13 @@ Variable(한국어) + Geist(영문) 폴백. 한글에는 대소문자가 없어�
 - **분석**: `src/lib/analytics.ts` 의 `track()` 은 Vercel Analytics 커스텀 이벤트만 보낸다. 새 이벤트는 `EventMap` 타입에 먼저
   등록하고 속성은 그냥 `string` 으로 두지 않는다. 분석 실패는 조용히 넘긴다.
   GA 는 Google 태그 관리자(`NEXT_PUBLIC_GTM_ID`, `components/analytics/GoogleTagManager.tsx`)가 싣는다. 태그·트리거는 분석
-  담당이 GTM 콘솔에서 태그 관리 시트대로 정하고, 앱 코드는 이벤트를 `dataLayer` 로 보내지 않는다. 사이트가 넣는 것은 페이지
-  값뿐이다. 페이지마다 `src/domain/google-analytics.ts` 표의 가린 `page_location`·`page_title`·`page_referrer`(없으면
-  `undefined`)를 최상위 키로 넣고, 랜딩 페이지에서만 `campaign_source`·`campaign_medium`·`campaign_content` 를 더한 뒤
-  `{ event: "plypick_page_view" }` 를 넣는다. 첫 페이지는 그 값을 `gtm.js` 보다 먼저 넣는다. 새 페이지는 그 표에 더한다.
+  담당이 GTM 콘솔에서 태그 관리 시트대로 정하고, 앱 코드는 `gtm.js` 말고는 이벤트를 `dataLayer` 로 보내지 않는다. 사이트가
+  넣는 것은 페이지 값과 클릭 id 뿐이다. 페이지마다 `src/domain/google-analytics.ts` 표의 가린 `page_location`·`page_title`·
+  `page_referrer`(없으면 `undefined`)와 `login_status`(`logged_in`·`logged_out`. Supabase 세션 쿠키가 있는지로 정하고 누구인지는
+  넣지 않는다)를 최상위 키로 넣고, 랜딩 페이지에서만 `campaign_source`·`campaign_medium`·`campaign_content` 를 더한다. 첫
+  페이지는 그 값을 `gtm.js` 보다 먼저 넣는다. 새 페이지는 그 표에 더한다. 클릭은 GTM 클릭 트리거가 잡는다. 버튼·링크 안
+  요소는 클릭을 받지 않아서(`globals.css`) GTM 은 버튼·링크 자신의 id·href 를 읽는다. 같은 글자가 여러 곳에 있는 버튼은
+  `src/domain/click-ids.ts` 의 id 를 단다. 분석 담당의 시트가 그 값을 쓰므로 이름을 바꾸거나 다른 버튼에 다시 쓰지 않는다.
   GTM 기본 제공 변수 Page URL·Page Title 에는 공유 코드·초대 코드가 든 진짜 주소와 플레이리스트 제목이 있어서, GA4 태그는
   이 가린 값을 쓰도록 분석 담당에게 알린다. 끄기 스위치를 끄면 GTM 을 실은 화면은 한 번 새로 고친다.
 

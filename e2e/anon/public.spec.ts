@@ -13,6 +13,35 @@ test("sitemap.xml lists no room URL", async ({ request }) => {
   expect(xml).not.toContain("/playlist/");
 });
 
+// GTM's click trigger records the innermost element under the pointer. Clicking a button's label or a link's icon has to
+// record the control itself, or GA gets an empty click_id and click_url (src/app/globals.css).
+test("a click on a button's label or a link's icon lands on the control GTM should name", async ({ page }) => {
+  await page.goto("/");
+  const landsOn = (x: number, y: number) =>
+    page.evaluate(([px, py]) => {
+      const el = document.elementFromPoint(px, py);
+      return { tag: el?.tagName, id: el?.id, href: el?.getAttribute("href") };
+    }, [x, y] as const);
+  const centre = async (selector: ReturnType<Page["locator"]>) => {
+    const box = await selector.boundingBox();
+    if (!box) throw new Error("not on screen");
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+
+  // The landing has the same button twice. Each copy carries its own id, so GA can tell them apart.
+  const logins = page.getByRole("button", { name: "카카오로 시작하기" });
+  await expect(logins).toHaveCount(2);
+  for (const [i, id] of ["login-home-hero", "login-home-bottom"].entries()) {
+    const label = logins.nth(i).getByText("카카오로 시작하기");
+    await label.scrollIntoViewIfNeeded();
+    expect(await landsOn(...(await centre(label)))).toEqual({ tag: "BUTTON", id, href: null });
+  }
+
+  const guide = page.getByRole("link", { name: "밴드 셋리스트 짜는 법" });
+  await guide.scrollIntoViewIfNeeded();
+  expect(await landsOn(...(await centre(guide.locator("svg"))))).toMatchObject({ tag: "A", href: "/guide/setlist" });
+});
+
 test.describe("fixed test room (logged out)", () => {
   skipWhen(roomProblem());
 

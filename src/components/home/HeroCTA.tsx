@@ -8,11 +8,15 @@ import CreatePlaylistForm from "@/components/home/CreatePlaylistForm";
 import CreateBandSheet, { type BandCandidate } from "@/components/band/CreateBandSheet";
 import { GuitarIcon, PlusIcon } from "@/components/ui/icons";
 import { triggerKakaoLogin } from "@/lib/kakao-login";
+import type { ClickId } from "@/domain/click-ids";
 import type { MyTeam } from "@/actions/team";
 
 type HeroCTAProps =
-  /** 로그아웃 랜딩: 카카오 로그인 뒤 홈으로 돌아온다(CEO2-A). 링크로 온 사람은 그 링크가 next 다. */
-  | { variant: "landing" }
+  /**
+   * 로그아웃 랜딩: 카카오 로그인 뒤 홈으로 돌아온다(CEO2-A). 링크로 온 사람은 그 링크가 next 다.
+   * 랜딩에 두 번 놓이므로 자리마다 id 가 다르다(GA 가 위아래 버튼을 가른다).
+   */
+  | { variant: "landing"; clickId: ClickId }
   | {
       /**
        * start = 상태 A (밴드 0 · 플레이리스트 0): 뜻이 붙은 두 선택지(DR2).
@@ -31,7 +35,7 @@ type HeroCTAProps =
 export default function HeroCTA(props: HeroCTAProps) {
   if (props.variant === "landing") {
     return (
-      <Button variant="kakao" onClick={() => triggerKakaoLogin("/")} size="lg" fullWidth>
+      <Button id={props.clickId} variant="kakao" onClick={() => triggerKakaoLogin("/")} size="lg" fullWidth>
         카카오로 시작하기
       </Button>
     );

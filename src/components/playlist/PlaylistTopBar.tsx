@@ -1,5 +1,6 @@
 import AuthMenu from "../auth/AuthMenu";
 import LoginButton from "../auth/LoginButton";
+import { CLICK_IDS } from "@/domain/click-ids";
 import { showDday, showDdayLabel } from "@/domain/team";
 
 interface PlaylistTopBarProps {
@@ -36,7 +37,7 @@ export default function PlaylistTopBar({ band, currentUserNickname, currentUserA
         {currentUserNickname ? (
           <AuthMenu nickname={currentUserNickname} avatarUrl={currentUserAvatarUrl ?? null} embedded />
         ) : (
-          loginGate && <LoginButton variant="tonal" size="sm" label="로그인" />
+          loginGate && <LoginButton id={CLICK_IDS.loginPlaylist} variant="tonal" size="sm" label="로그인" />
         )}
       </div>
     </header>

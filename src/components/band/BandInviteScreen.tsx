@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Button from "../ui/Button";
 import { GuitarIcon } from "@/components/ui/icons";
 import LoginButton from "../auth/LoginButton";
+import { CLICK_IDS } from "@/domain/click-ids";
 import ShowDateTile from "./ShowDateTile";
 import { joinTeam } from "@/actions/team";
 import { track } from "@/lib/analytics";
@@ -155,6 +156,7 @@ export default function BandInviteScreen({
             // The cookie must exist before LoginButton starts the OAuth redirect, hence capture.
             <div onClickCapture={() => setJoinCookie(code)}>
               <LoginButton
+                id={CLICK_IDS.loginJoin}
                 next={`/join/${code}?join=1`}
                 label="카카오로 로그인하고 들어가기"
                 size="lg"
