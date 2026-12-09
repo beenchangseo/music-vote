@@ -5,7 +5,7 @@
 
 ## 적용 순서
 
-새 환경은 `v01` 부터 `v29` 까지 차례로 SQL Editor(또는 DataGrip)에서 실행한다. `v01`·`v03` 은 `CREATE TABLE`·
+새 환경은 `v01` 부터 `v30` 까지 차례로 SQL Editor(또는 DataGrip)에서 실행한다. `v01`·`v03` 은 `CREATE TABLE`·
 `CREATE POLICY` 를 조건 없이 써서 새 환경에서 한 번만 돌릴 수 있다. 다시 돌리면 "already exists" 로 멈춘다.
 나머지 파일은 `IF NOT EXISTS`·`CREATE OR REPLACE`·`DROP … IF EXISTS` 뒤 다시 만들기로 써 있어 다시 돌려도 안전하다.
 
@@ -40,6 +40,7 @@
 | `v27.sql` | 셋리 확정을 v26 잠금 안에서 하는 함수. 빈 셋리만 상위 곡으로 채운다 (#44) | 코드 배포 **전** |
 | `v28.sql` | 로그인 세션의 songs INSERT 회수. 곡 등록은 마감·보관을 검사한 addSong 이 service_role 로 (#88) | 코드 배포 **후** |
 | `v29.sql` | 운영 DB 읽기 전용 접속 역할 plypick_readonly + 투표·멤버 등록 함수의 PUBLIC 실행 권한 회수 | 무관 |
+| `v30.sql` | plypick_readonly 가 playlists·teams 를 share_code·invite_code 까지 표 전체로 읽는다 | 무관 |
 
 2026-10-31 전에는 이 파일들이 저장소 루트에 `supabase-schema.sql`(= `v01`)과 `supabase-migration-vN.sql`(= `vNN`)
 이름으로 있었다. 옛 SQL 주석·ADR·커밋 메시지에 나오는 옛 이름은 이 규칙으로 읽는다. 적용된 파일의 바이트는
@@ -67,8 +68,9 @@
 ## 읽기 전용 접속
 
 운영자 말고 한 사람이 운영 DB 를 읽을 때 쓴다. `v29` 의 `plypick_readonly` 역할은 public 의 테이블·뷰를 읽고,
-비밀 값(`playlist_admin.admin_token`·`playlists.share_code`·`teams.invite_code`)과 `auth` 스키마는 못 읽는다.
-쓰기 권한은 없다.
+방장 토큰(`playlist_admin.admin_token`)과 `auth` 스키마는 못 읽는다. 쓰기 권한은 없다. `playlists.share_code`·
+`teams.invite_code` 는 v29 에서 뺐다가 v30 에서 운영자 결정으로 열었다. 그 값으로 아무 플레이리스트·밴드에 자기
+카카오 계정으로 들어갈 수 있다는 것을 알고 건넨다.
 
 - **열기.** 운영자가 자기 터미널의 psql 로 Session pooler 에 `postgres` 로 붙어 돌린다. `\password` 는 비밀번호를
   내 컴퓨터에서 SCRAM 해시로 바꿔 보내서, SQL Editor 에 `PASSWORD '…'` 를 쓸 때와 달리 평문이 쿼리 기록이나 서버 로그에
@@ -83,7 +85,6 @@
 - **접속 정보.** Session pooler(IPv4)로 붙는다. host 는 대시보드 Connect 의 Session pooler 주소
   (`aws-…-ap-northeast-2.pooler.supabase.com`), port `5432`, database `postgres`, user
   `plypick_readonly.vwygluhbrxtfcegkmgid`. 직접 연결 주소(`db.….supabase.co`)는 IPv6 전용이라 안 닿을 수 있다
-- **playlists·teams 는 열을 적어서 읽는다.** 두 표는 비밀 열을 뺀 열마다 권한을 줘서 `SELECT *` 가 permission denied 다
 - **닫기.**
   ```sql
   ALTER ROLE plypick_readonly NOLOGIN;
@@ -91,9 +92,9 @@
   ```
 - **새 테이블·뷰.** 읽게 하려면 그 마이그레이션에 `GRANT SELECT … TO plypick_readonly;` 를 적는다. 빠뜨리면 그 사람이
   permission denied 를 보는 쪽으로 닫혀 있다. 비밀 값이 든 표는 v29 의 deny-list 처럼 비밀 열을 뺀 열마다 준다
-- **있는 표에 열을 더할 때.** 테이블 단위로 준 표(v29 의 `GRANT SELECT ON songs, votes, …` 목록)는 새 열도 바로 읽힌다.
-  비밀 값이 든 열이면 같은 마이그레이션에서 그 표의 테이블 권한을 회수하고 열 단위로 바꾼다. `playlists`·`teams` 는 열
-  단위라 새 열은 따로 줄 때까지 안 읽힌다
+- **있는 표에 열을 더할 때.** 테이블 단위로 준 표(v29 의 `GRANT SELECT ON songs, votes, …` 목록과 v30 의
+  `playlists`·`teams`)는 새 열도 바로 읽힌다. 비밀 값이 든 열이면 같은 마이그레이션에서 그 표의 테이블 권한을 회수하고
+  열 단위로 바꾼다
 
 ## 테스트
 
