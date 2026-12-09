@@ -164,13 +164,13 @@ async function SignedInHome({
   );
 }
 
-const COMPARE_ROWS = [
-  ["곡 모으기", "위로 스크롤", "한 목록"],
-  ["의견", "말 많은 사람 순", "찬성·반대 투표"],
-  ["결정", "방장 혼자 정리", "점수순 정렬"],
-  ["공연 길이", "따로 계산", "쉬는 시간까지 합계"],
-  ["합주 날", "링크 다시 찾기", "셋리스트 그대로"],
-] as const;
+// const COMPARE_ROWS = [
+//   ["곡 모으기", "위로 스크롤", "한 목록"],
+//   ["의견", "말 많은 사람 순", "찬성·반대 투표"],
+//   ["결정", "방장 혼자 정리", "점수순 정렬"],
+//   ["공연 길이", "따로 계산", "쉬는 시간까지 합계"],
+//   ["합주 날", "링크 다시 찾기", "셋리스트 그대로"],
+// ] as const;
 
 const SECTION_TITLE = "break-keep text-h2 font-bold text-text lg:text-h1";
 const SECTION_LEAD = "mt-3 max-w-xl break-keep text-body text-text-muted lg:text-h4 lg:font-normal";
@@ -199,7 +199,6 @@ function Landing({ left }: { left: boolean }) {
 
         <div className="mt-10 flex flex-col gap-16 lg:mt-16 lg:flex-row lg:items-center">
           <section aria-labelledby="hero-title" className="lg:flex-1">
-            <p className="text-caption font-semibold text-primary-fg">밴드 곡 투표</p>
             {/* The space before <br> keeps "합주곡, 투표로" two words for search engines. */}
             <h1 id="hero-title" className="mt-3 break-keep text-display font-bold text-text">
               밴드 합주곡,{" "}
@@ -207,26 +206,25 @@ function Landing({ left }: { left: boolean }) {
               투표로 5분 컷
             </h1>
             <p className="mt-5 max-w-lg break-keep text-body text-text-muted lg:text-h4 lg:font-normal">
-              단톡방에 흩어진 후보곡을 링크 하나에 모아 투표하고, 표 많이 받은 곡으로 공연 셋리스트까지 정해요
+              멤버들과 함께 만들고 공유하는 셋리스트와 합주 메모까지!
             </p>
             <div className="mt-8 lg:max-w-xs">
               <HeroCTA variant="landing" />
-              <p className="mt-3 text-center text-caption text-text-subtle">멤버도 카카오 로그인 한 번이면 참여해요</p>
+              {/* <p className="mt-3 text-center text-caption text-text-subtle">멤버도 카카오 로그인 한 번이면 참여해요</p> */}
             </div>
           </section>
 
           <section aria-labelledby="vote-title" className="lg:max-w-lg lg:flex-1">
             <h2 id="vote-title" className="break-keep text-h2 font-bold text-text">
-              누르는 순간 순위가 바뀌어요
+              이 노래 어때? 찬성? 반대?
             </h2>
             <p className="mt-3 break-keep text-body text-text-muted">
-              밴드 멤버가 후보곡에 찬성·반대를 누르면 곡 목록이 점수순으로 바로 다시 정렬돼요. 멤버 넷이 이미 투표한
-              예시예요. 직접 눌러 보세요.
+              각자 제안한 곡을 다같이 투표해요.
             </p>
             <div className="mt-5">
               <LandingVoteDemo />
             </div>
-            <p className="mt-3 text-center text-caption text-text-subtle">진짜 플레이리스트에선 멤버 표가 실시간으로 들어와요</p>
+            {/* <p className="mt-3 text-center text-caption text-text-subtle">진짜 플레이리스트에선 멤버 표가 실시간으로 들어와요</p> */}
           </section>
         </div>
 
@@ -234,22 +232,22 @@ function Landing({ left }: { left: boolean }) {
         <section aria-labelledby="setlist-title" className="mt-16 grid grid-cols-1 gap-y-5 lg:mt-28 lg:grid-cols-2 lg:gap-x-16">
           <div className="lg:col-start-2 lg:row-start-1 lg:self-end">
             <h2 id="setlist-title" className={SECTION_TITLE}>
-              투표가 끝나면 셋리스트가 나와요
+              선곡 완료! 셋리스트를 짜볼까?
             </h2>
-            <p className={SECTION_LEAD}>표 많이 받은 곡부터 공연 순서를 짜고, 곡 사이 쉬는 시간까지 더해 총 공연 길이를 맞춰요</p>
+            <p className={SECTION_LEAD}>어떤 순서로 곡을 연주할지 정해요.</p>
           </div>
           <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
             <LandingSetlistPoster />
           </div>
           <ul className="mt-3 flex flex-col gap-5 lg:col-start-2 lg:row-start-2 lg:mt-0 lg:self-start">
             <LandingFeature
-              title="총 공연 시간을 자동으로 더해요"
-              body="곡 시간에 멘트·악기 점검 같은 쉬는 시간을 더해서 보여 줘요. 30분 무대에 몇 곡이 들어가는지 바로 알 수 있어요."
+              title="공연 러닝 타임 자동 계산"
+              body="곡 길이, 멘트, 셋팅 시간 등을 설정하면 자동으로 소요시간을 계산해줘요."
               icon={<ClockIcon className="size-5" />}
             />
             <LandingFeature
-              title="셋리스트 이미지 저장·PDF 인쇄"
-              body="확정한 셋리스트는 한 장짜리 이미지로 단톡방에 올리거나, PDF로 뽑아 합주실과 무대에 들고 가요."
+              title="셋리스트 공유"
+              body="단톡방에 이미지로 올리거나, 프린트해서 합주실・무대에서 사용해요."
               icon={<DocumentIcon className="size-5" />}
             />
           </ul>
@@ -259,10 +257,10 @@ function Landing({ left }: { left: boolean }) {
         <section aria-labelledby="share-title" className="mt-16 grid grid-cols-1 gap-y-5 lg:mt-28 lg:grid-cols-2 lg:gap-x-16">
           <div className="lg:col-start-1 lg:row-start-1 lg:self-end">
             <h2 id="share-title" className={SECTION_TITLE}>
-              멤버는 카톡 카드만 누르면 돼요
+              공유는 한 번만 누르면 끝!
             </h2>
             <p className={SECTION_LEAD}>
-              플레이리스트 링크를 단톡방에 보내면 이런 카드가 올라가요. 앱 설치도, 회원가입 양식도 없어요.
+              따로 앱을 설치할 필요가 없어요.
             </p>
           </div>
           <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
@@ -270,15 +268,15 @@ function Landing({ left }: { left: boolean }) {
           </div>
           <div className="lg:col-start-1 lg:row-start-2 lg:self-start">
             <LandingShareSteps />
-            <p className="mt-4 break-keep text-sm text-text-muted">닉네임·프로필은 카카오에서 가져와요. 따로 적을 칸이 없어요.</p>
+            {/* <p className="mt-4 break-keep text-sm text-text-muted">닉네임·프로필은 카카오에서 가져와요. 따로 적을 칸이 없어요.</p> */}
           </div>
         </section>
 
         <section aria-labelledby="screens-title" className="mt-16 lg:mt-28">
           <h2 id="screens-title" className={SECTION_TITLE}>
-            후보곡 투표부터 밴드 홈까지
+            선곡 투표부터 밴드 홈까지
           </h2>
-          <p className={SECTION_LEAD}>가상의 밴드로 만든 실제 화면이에요</p>
+          <p className={SECTION_LEAD}>아래는 이용 화면 예시예요.</p>
           <Shelf className="mt-5">
             {LANDING_SCREENS.map(({ shot, caption }) => (
               <li key={shot.src} className="w-60">
@@ -288,7 +286,7 @@ function Landing({ left }: { left: boolean }) {
           </Shelf>
         </section>
 
-        <section aria-labelledby="compare-title" className="mt-16 lg:mt-28">
+        {/* <section aria-labelledby="compare-title" className="mt-16 lg:mt-28">
           <h2 id="compare-title" className={SECTION_TITLE}>
             단톡방 vs 플레이리스트
           </h2>
@@ -321,7 +319,7 @@ function Landing({ left }: { left: boolean }) {
               </tbody>
             </table>
           </div>
-        </section>
+        </section> */}
 
         <section
           aria-labelledby="faq-title"
@@ -338,11 +336,11 @@ function Landing({ left }: { left: boolean }) {
         <section aria-labelledby="cta-title" className="mt-16 lg:mx-auto lg:mt-28 lg:max-w-md">
           <Card padding="lg" className="text-center">
             <h2 id="cta-title" className="break-keep text-h2 font-bold text-text">
-              다음 공연 셋리스트,{" "}
+              합주곡 선곡,{" "}
               <br />
-              투표로 정해요
+              쉽고 편하게 정해봐요!
             </h2>
-            <p className="mt-2 break-keep text-sm text-text-muted">카카오 로그인 한 번이면 첫 플레이리스트를 바로 만들어요</p>
+            {/* <p className="mt-2 break-keep text-sm text-text-muted">카카오 로그인 한 번이면 첫 플레이리스트를 바로 만들어요</p> */}
             <div className="mt-5">
               <HeroCTA variant="landing" />
             </div>
