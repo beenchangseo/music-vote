@@ -199,7 +199,6 @@ function Landing({ left }: { left: boolean }) {
 
         <div className="mt-10 flex flex-col gap-16 lg:mt-16 lg:flex-row lg:items-center">
           <section aria-labelledby="hero-title" className="lg:flex-1">
-            <p className="text-caption font-semibold text-primary-fg">밴드 곡 투표</p>
             {/* The space before <br> keeps "합주곡, 투표로" two words for search engines. */}
             <h1 id="hero-title" className="mt-3 break-keep text-display font-bold text-text">
               밴드 합주곡,{" "}
@@ -207,7 +206,7 @@ function Landing({ left }: { left: boolean }) {
               투표로 5분 컷
             </h1>
             <p className="mt-5 max-w-lg break-keep text-body text-text-muted lg:text-h4 lg:font-normal">
-              단톡방에 흩어진 후보곡을 링크 하나에 모아 투표하고, 표 많이 받은 곡으로 공연 셋리스트까지 정해요
+              밴드 사람들과 함께 셋리스트 작성과 합주 때 필요한 메모까지!
             </p>
             <div className="mt-8 lg:max-w-xs">
               <HeroCTA variant="landing" />
