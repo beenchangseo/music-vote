@@ -8,8 +8,15 @@ export function authProblem(account: AccountName): string | null {
   if (!hasAuthState(account)) {
     return `${authStatePath(account)} 가 없어요. "npm run e2e:auth -- ${account}" 로 로그인 상태를 저장하세요`;
   }
-  if (!readAccountUserId(account)) {
+  const userId = readAccountUserId(account);
+  if (!userId) {
     return `${account} 의 저장된 로그인 상태에 세션이 없어요. "npm run e2e:auth -- ${account}" 로 다시 저장하세요`;
+  }
+  // The second account stands for another person (a guest, an invitee). Saved as the first one, its specs fail on
+  // the wrong screen instead of saying why. The later account is the one to save again.
+  const twin = ACCOUNTS.slice(0, ACCOUNTS.indexOf(account)).find((other) => readAccountUserId(other) === userId);
+  if (twin) {
+    return `${account} 저장 파일이 ${twin} 저장 파일과 같은 카카오 계정이에요. ${account} 용 테스트 계정으로 "npm run e2e:auth -- ${account}" 를 다시 하세요`;
   }
   return null;
 }
