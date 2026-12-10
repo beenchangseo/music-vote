@@ -9,6 +9,7 @@ import Textarea from "../ui/Textarea";
 import { addOrUpdateComment, deleteComment, getCommentsBySong } from "@/actions/comment";
 import type { Comment } from "@/domain/types";
 import LoginButton from "../auth/LoginButton";
+import { CLICK_IDS } from "@/domain/click-ids";
 
 interface CommentModalProps {
   songId: string;
@@ -83,7 +84,7 @@ export default function CommentModal({ songId, songTitle, nickname, shareCode, o
     footer = (
       <div className="text-center">
         <p className="mb-2 text-caption text-text-subtle">댓글을 남기려면 로그인이 필요해요</p>
-        <LoginButton size="sm" />
+        <LoginButton id={CLICK_IDS.loginComment} size="sm" />
       </div>
     );
   } else if (!nickname) {

@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import BandHomeClient from "@/components/band/BandHomeClient";
 import BandHomeSkeleton from "@/components/band/BandHomeSkeleton";
 import LoginButton from "@/components/auth/LoginButton";
+import { CLICK_IDS } from "@/domain/click-ids";
 import { buttonClassName } from "@/components/ui/Button";
 import { getMyTeams, getTeamHome, teamExists, type MyTeamsResult, type TeamHomeView } from "@/actions/team";
 import { getCurrentUser } from "@/lib/auth";
@@ -90,7 +91,7 @@ function MembersOnly({ teamId, name, loggedIn }: { teamId: string; name: string;
             홈으로
           </Link>
         ) : (
-          <LoginButton next={`/band/${teamId}`} label="카카오로 로그인" />
+          <LoginButton id={CLICK_IDS.loginBand} next={`/band/${teamId}`} label="카카오로 로그인" />
         )}
       </div>
     </main>

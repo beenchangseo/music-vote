@@ -63,7 +63,7 @@ npx playwright test --list                    # 목록만 (아무것도 실행 �
 
 | 프로젝트 | 파일 | 하는 일 | 쓰기 |
 | --- | --- | --- | --- |
-| `anon` | `anon/public.spec.ts` | `/sitemap.xml` 에 `/playlist/` 없음 · 고정 방 제목·곡 렌더 · 메트로놈 페이지 · 셋리스트 이미지(PNG, 5KB 초과) · 셋리스트 PDF(`%PDF-`) | 없음 |
+| `anon` | `anon/public.spec.ts` | `/sitemap.xml` 에 `/playlist/` 없음 · 버튼 글자·링크 아이콘을 누르면 버튼·링크 자신이 잡힘(GTM click_id·click_url) · 고정 방 제목·곡 렌더 · 메트로놈 페이지 · 셋리스트 이미지(PNG, 5KB 초과) · 셋리스트 PDF(`%PDF-`) | 없음 |
 | `account-a` | `account-a/room-read.spec.ts` | 같은 방의 후보곡·셋리스트·합주 탭이 데이터와 함께 뜸, 투표 버튼(내 표 영역) | 없음¹ |
 | `account-a` | `account-a/room-create.spec.ts` | `/new` 에서 방 만들기 → 방 페이지 도착 | **방 1개** |
 | `account-a` | `account-a/comment.spec.ts` | 고정 방의 곡에 댓글 쓰기 → 고치기 → 지우기 → 새로고침 뒤에도 없음 (DB 로도 확인) | **댓글 1개** |

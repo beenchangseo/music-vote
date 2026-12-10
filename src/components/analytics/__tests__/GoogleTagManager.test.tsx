@@ -44,23 +44,19 @@ function containerStarts(queue: unknown[] = pushes()) {
   return (queue as Push[]).filter((push) => push.event === "gtm.js");
 }
 
-/** Every event GTM will see, with the data model it has merged by then. Top-level keys are all this app pushes. */
-function events() {
-  const seen: { event: unknown; model: Push }[] = [];
-  let model: Push = {};
-  for (const { event, ...fields } of pushes()) {
-    model = { ...model, ...fields };
-    if (event !== undefined) seen.push({ event, model });
-  }
-  return seen;
-}
-
 const PAGE_KEYS = ["page_location", "page_title", "page_referrer", "campaign_source", "campaign_medium", "campaign_content"];
 
+/** GTM's data model right after each page's fields land. Every event on that page reads these. */
 function pageViews() {
-  return events()
-    .filter(({ event }) => event === "plypick_page_view")
-    .map(({ model }) => Object.fromEntries(PAGE_KEYS.filter((key) => model[key] !== undefined).map((key) => [key, model[key]])));
+  let model: Push = {};
+  const views: Push[] = [];
+  for (const push of pushes()) {
+    model = { ...model, ...push };
+    if ("page_location" in push) {
+      views.push(Object.fromEntries(PAGE_KEYS.filter((key) => model[key] !== undefined).map((key) => [key, model[key]])));
+    }
+  }
+  return views;
 }
 
 /** A full page load: the server's HTML, then hydration, where useSyncExternalStore still gives the server snapshot. */
@@ -199,7 +195,7 @@ describe("GoogleTagManager page views", () => {
   it("a direct visit pushes page_referrer as undefined, so no earlier value lingers in GTM's data model", () => {
     render(<GoogleTagManager />);
 
-    expect(pushes()[0]).toEqual({ page_location: `${ORIGIN}/`, page_title: "홈", page_referrer: undefined });
+    expect(pushes()[0]).toEqual({ page_location: `${ORIGIN}/`, page_title: "홈", page_referrer: undefined, login_status: "logged_out" });
     expect(Object.hasOwn(pushes()[0], "page_referrer")).toBe(true);
   });
 
@@ -240,6 +236,39 @@ describe("GoogleTagManager page views", () => {
 
     expect(pageViews()).toHaveLength(2);
     expect(JSON.stringify(pushes())).not.toContain("campaign");
+  });
+});
+
+describe("GoogleTagManager login status", () => {
+  const SESSION = "sb-testref-auth-token.0";
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_GTM_ID", ID));
+  afterEach(() => {
+    document.cookie = `${SESSION}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
+  });
+
+  it("a visitor without a session is logged_out, already in the fields gtm.js finds queued", () => {
+    hydrate(<GoogleTagManager />);
+
+    expect(scriptLoads[0].queued[0]).toMatchObject({ login_status: "logged_out" });
+  });
+
+  it("a Supabase session cookie makes it logged_in, and the next page reads it again", () => {
+    document.cookie = `${SESSION}=base64-x; path=/`;
+    const { rerender } = hydrate(<GoogleTagManager />);
+    navigation.pathname = "/new";
+    rerender(<GoogleTagManager />);
+
+    const statuses = pushes().filter((push) => "page_location" in push).map((push) => push.login_status);
+    expect(statuses).toEqual(["logged_in", "logged_in"]);
+  });
+
+  it("gtm.js is the only event the site pushes: pages carry values, GTM's own triggers make the events", () => {
+    const { rerender } = render(<GoogleTagManager />);
+    navigation.pathname = "/guide";
+    rerender(<GoogleTagManager />);
+
+    expect(pushes().flatMap((push) => (push.event === undefined ? [] : [push.event]))).toEqual(["gtm.js"]);
+    expect(pageViews()).toHaveLength(2);
   });
 });
 

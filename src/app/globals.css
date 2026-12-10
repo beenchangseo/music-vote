@@ -260,6 +260,13 @@ body {
   :where([tabindex="-1"]):focus-visible {
     outline: none;
   }
+
+  /* GTM 클릭 트리거는 손가락 밑의 가장 안쪽 요소를 기록한다. 그게 버튼 글자 span 이나 링크 아이콘이면 id·href 가 없어서
+   * GA 의 click_id·click_url 이 빈다. 안쪽 요소는 클릭을 받지 않게 해서 늘 버튼·링크 자신이 잡히게 한다.
+   * 그래서 버튼·링크 안 요소에 hover:·onClick 을 두지 않는다. 버튼 자신에 두거나 group-hover 를 쓴다. */
+  :where(button, a) * {
+    pointer-events: none;
+  }
 }
 
 /* Print styles for setlist */

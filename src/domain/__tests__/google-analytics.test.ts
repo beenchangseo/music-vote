@@ -1,7 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GA_PAGES, gaCampaign, gaPage, gaReferrer, parseGtmContainerId, UNKNOWN_GA_PAGE } from "../google-analytics";
+import { GA_PAGES, gaCampaign, gaLoginStatus, gaPage, gaReferrer, parseGtmContainerId, UNKNOWN_GA_PAGE } from "../google-analytics";
 import { kakaoShareQuery, SHARE_VARIANTS } from "../kakao-share";
 
 const ORIGIN = "https://plypick.kr";
@@ -119,6 +119,19 @@ describe("gaCampaign", () => {
     { case: "home is an OG image variant, not a share card", search: "?utm_source=kakao&variant=home", expected: { campaign_source: "kakao" } },
   ])("$case", ({ search, expected }) => {
     expect(gaCampaign(search)).toEqual(expected);
+  });
+});
+
+describe("gaLoginStatus", () => {
+  it.each([
+    { case: "no cookies", cookie: "", expected: "logged_out" },
+    { case: "a short session", cookie: "sb-abcref-auth-token=base64-eyJ", expected: "logged_in" },
+    { case: "a session split into chunks", cookie: "_ga=GA1.1; sb-abcref-auth-token.0=base64-a; sb-abcref-auth-token.1=b", expected: "logged_in" },
+    { case: "a Kakao login started but not finished", cookie: "sb-abcref-auth-token-code-verifier=xyz", expected: "logged_out" },
+    { case: "a cookie that only mentions the name in its value", cookie: "note=sb-abcref-auth-token", expected: "logged_out" },
+    { case: "other sites' tokens", cookie: "auth-token=1; sb-auth-token=1", expected: "logged_out" },
+  ])("$case → $expected", ({ cookie, expected }) => {
+    expect(gaLoginStatus(cookie)).toBe(expected);
   });
 });
 

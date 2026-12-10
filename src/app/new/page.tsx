@@ -3,6 +3,7 @@ import Link from "next/link";
 import CreatePlaylistForm from "@/components/home/CreatePlaylistForm";
 import MyPlaylists from "@/components/home/MyPlaylists";
 import LoginButton from "@/components/auth/LoginButton";
+import { CLICK_IDS } from "@/domain/click-ids";
 import { ChevronIcon, GuitarIcon } from "@/components/ui/icons";
 import { buttonClassName } from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
@@ -94,7 +95,7 @@ export default async function NewPlaylistPage({ searchParams }: PageProps) {
                     내가 만든 플레이리스트는 어디서든 다시 열 수 있어요.
                   </p>
                   {/* Keep ?band= through login, or the room is made outside the band without notice. */}
-                  <LoginButton next={bandId ? `/new?band=${encodeURIComponent(bandId)}` : "/new"} />
+                  <LoginButton id={CLICK_IDS.loginNew} next={bandId ? `/new?band=${encodeURIComponent(bandId)}` : "/new"} />
                 </Card>
               )}
             </>

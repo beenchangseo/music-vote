@@ -5,8 +5,11 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { track } from "@/lib/analytics";
 import Button from "../ui/Button";
+import type { ClickId } from "@/domain/click-ids";
 
 type Props = {
+  /** Every copy of this button needs its own, so GA can tell where the login started (`src/domain/click-ids.ts`). */
+  id: ClickId;
   next?: string;
   className?: string;
   label?: string;
@@ -16,7 +19,7 @@ type Props = {
   fullWidth?: boolean;
 };
 
-export default function LoginButton({ next, className, label = "카카오로 시작하기", variant = "kakao", size = "md", fullWidth = false }: Props) {
+export default function LoginButton({ id, next, className, label = "카카오로 시작하기", variant = "kakao", size = "md", fullWidth = false }: Props) {
   const [loading, setLoading] = useState(false);
   const pathname = usePathname();
   const params = useSearchParams();
@@ -41,7 +44,7 @@ export default function LoginButton({ next, className, label = "카카오로 시
   };
 
   return (
-    <Button type="button" variant={variant} kakaoMark size={size} fullWidth={fullWidth} loading={loading} onClick={handleLogin} className={className}>
+    <Button id={id} type="button" variant={variant} kakaoMark size={size} fullWidth={fullWidth} loading={loading} onClick={handleLogin} className={className}>
       {label}
     </Button>
   );

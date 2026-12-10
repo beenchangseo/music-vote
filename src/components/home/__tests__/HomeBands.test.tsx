@@ -39,7 +39,7 @@ describe("HeroCTA (CEO2-A, DR2, DR3)", () => {
   const signedIn = { myTeams: [], bandCandidates: [], participantOnlyTitle: null };
 
   it("brings a new visitor back to the home after Kakao login, not to /new", () => {
-    render(<HeroCTA variant="landing" />);
+    render(<HeroCTA variant="landing" clickId="login-home-hero" />);
     fireEvent.click(screen.getByRole("button", { name: "카카오로 시작하기" }));
     expect(triggerKakaoLogin).toHaveBeenCalledWith("/");
   });
